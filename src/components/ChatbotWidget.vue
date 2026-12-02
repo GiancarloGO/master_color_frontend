@@ -50,12 +50,12 @@ async function submit() {
     messages.value.push({ role: 'user', content: text, timestamp: new Date() });
     await scrollBottom();
 
-    const { reply, error } = await sendMessage(text);
+    const { reply, error, whatsappUrl } = await sendMessage(text);
 
     if (reply) {
-        messages.value.push({ role: 'assistant', content: reply, timestamp: new Date() });
+        messages.value.push({ role: 'assistant', content: reply, whatsappUrl, timestamp: new Date() });
     } else {
-        messages.value.push({ role: 'error', content: error, timestamp: new Date() });
+        messages.value.push({ role: 'error', content: error, whatsappUrl, timestamp: new Date() });
     }
 
     await scrollBottom();
@@ -125,6 +125,18 @@ function formatTime(date) {
                                 :class="msg.role === 'error' ? 'bubble-error' : 'bubble-assistant'"
                                 v-html="msg.role === 'error' ? msg.content : renderMd(msg.content)"
                             ></div>
+                            <a
+                                v-if="msg.whatsappUrl"
+                                class="wa-btn"
+                                :href="msg.whatsappUrl"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35zM12.04 2C6.5 2 2 6.5 2 12.04c0 1.77.46 3.5 1.34 5.02L2 22l5.07-1.33a10 10 0 0 0 4.97 1.32C17.58 22 22 17.5 22 11.96 22 6.5 17.58 2 12.04 2z"/>
+                                </svg>
+                                Hablar por WhatsApp
+                            </a>
                             <span class="msg-time">{{ formatTime(msg.timestamp) }}</span>
                         </div>
 
@@ -410,6 +422,25 @@ function formatTime(date) {
     border: 1px solid #fecaca;
     border-bottom-left-radius: 4px;
     font-size: 0.82rem;
+}
+
+.wa-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: #25d366;
+    color: #ffffff;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.15s ease;
+}
+
+.wa-btn:hover {
+    background: #1ebe5b;
 }
 
 .msg-time {
